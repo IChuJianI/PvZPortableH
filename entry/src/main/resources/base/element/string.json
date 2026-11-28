@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Plants vs. Zombies portable port"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Plants vs. Zombies portable port"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "PvZ PortableH"
+    }
+  ]
+}
