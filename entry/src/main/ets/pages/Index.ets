@@ -30,8 +30,8 @@ struct Index {
   private mainWindow: window.Window | undefined = undefined;
   private pollTimer: number = -1;
   private windowId: number = -1;
-  // While the player wants fullscreen, a system ESC (which leaves the
-  // immersive maximized state) is undone by re-maximizing (throttled).
+  // Backstop for anything that still leaves the immersive maximized state while
+  // the player wants fullscreen; the ESC shortcut below normally prevents it.
   private desiredFullscreen: boolean = true;
   private lastRefullscreenMs: number = 0;
   // The game's cursor state, mirrored from consumeCursorRequest(); applied only
@@ -196,6 +196,16 @@ struct Index {
         minimized ? 'minimized' : 'restored', minimized ? 'paused' : 'resumed');
       sdl.setAppAudible(!minimized);
     }
+  }
+
+  // Window-level ESC shortcut: it claims the key before the default ESC
+  // handling (which leaves the immersive window), and the press is handed back
+  // to the game so its own ESC menus keep working.
+  private onEscapeShortcut(): void {
+    if (!this.ready || !this.windowReady) {
+      return;
+    }
+    sdl.sendEscape();
   }
 
   // The system leaves the immersive maximized state on ESC; since the game
@@ -1117,5 +1127,8 @@ struct Index {
     .width('100%')
     .height('100%')
     .backgroundColor(Color.Black)
+    .keyboardShortcut(FunctionKey.ESC, [], () => {
+      this.onEscapeShortcut();
+    })
   }
 }

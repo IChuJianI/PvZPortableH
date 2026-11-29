@@ -33,6 +33,15 @@
 #include "../SDL_sysvideo.h"
 #include "../../events/SDL_events_c.h"
 
+// The ArkTS shell claims ESC with a window-level shortcut (the default handling
+// of an unclaimed ESC leaves the immersive window), then calls
+// SDL_OpenHarmonyInjectEscape to give the game the press. If the system still
+// delivers its own copy of the same press to the XComponent, drop it; and don't
+// inject when the native copy got here first.
+static Uint64 ohos_escape_native_ms = 0;
+static Uint64 ohos_escape_injected_ms = 0;
+#define OHOS_ESCAPE_DEDUPE_MS 150
+
 static SDL_Scancode MapOHKeycodeToSDLScancode(const OH_NativeXComponent_KeyCode ohcode)
 {
     // !!! FIXME: this needs a serious looking-over.
@@ -556,7 +565,32 @@ void SDL_OpenHarmonyDispatchKeyEvent(void *component, void *window)
     int64_t timestamp = 0;
     OH_NativeXComponent_GetKeyEventTimestamp(event, &timestamp);
 
+    const Uint64 now = SDL_GetTicks();
+    if (scancode == SDL_SCANCODE_ESCAPE) {
+        if (ohos_escape_injected_ms != 0 && now - ohos_escape_injected_ms < OHOS_ESCAPE_DEDUPE_MS) {
+            return;  // the shell's shortcut already injected this press
+        }
+        if (down) {
+            ohos_escape_native_ms = now;
+        }
+    }
+
     SDL_SendKeyboardKey((Uint64) timestamp, SDL_DEFAULT_KEYBOARD_ID, keycode, scancode, down);
+}
+
+// Called from the ArkTS shell (Javascript thread) when its ESC shortcut fired.
+void SDL_OpenHarmonyInjectEscape(void)
+{
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) {
+        return;  // the game hasn't started yet, nothing to give the press to
+    }
+    const Uint64 now = SDL_GetTicks();
+    if (ohos_escape_native_ms != 0 && now - ohos_escape_native_ms < OHOS_ESCAPE_DEDUPE_MS) {
+        return;  // the system delivered this press by itself
+    }
+    ohos_escape_injected_ms = now;
+    SDL_SendKeyboardKey(0, SDL_DEFAULT_KEYBOARD_ID, KEY_ESCAPE, SDL_SCANCODE_ESCAPE, true);
+    SDL_SendKeyboardKey(0, SDL_DEFAULT_KEYBOARD_ID, KEY_ESCAPE, SDL_SCANCODE_ESCAPE, false);
 }
 
 void OPENHARMONY_InitEvents(void)

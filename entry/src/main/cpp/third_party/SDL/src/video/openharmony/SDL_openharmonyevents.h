@@ -26,6 +26,7 @@
 extern void SDL_OpenHarmonyDispatchTouchEvent(void *component, void *window);
 extern void SDL_OpenHarmonyDispatchMouseEvent(void *component, void *window);
 extern void SDL_OpenHarmonyDispatchKeyEvent(void *component, void *window);
+extern void SDL_OpenHarmonyInjectEscape(void);
 extern void SDL_OpenHarmonyDispatchUIInputEvent(void *component, void *event, int32_t type);
 
 extern void OPENHARMONY_InitEvents(void);

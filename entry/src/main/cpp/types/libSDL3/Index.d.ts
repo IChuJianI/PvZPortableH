@@ -31,3 +31,7 @@ export const setAppAudible: (audible: boolean) => void;
 // Mirror the main window's focus/minimize state into SDL window events; the
 // game pauses on focus loss/minimize. SDL dedupes identical reports.
 export const reportWindowState: (focused: boolean, minimized: boolean) => void;
+
+// The shell claimed ESC with a window shortcut (so the system leaves the
+// immersive window alone); hand the press to the game so its menus still work.
+export const sendEscape: () => void;

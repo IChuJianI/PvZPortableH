@@ -1376,6 +1376,15 @@ static napi_value SDL_JS_ReportWindowState(napi_env env, napi_callback_info info
     return GetNapiUndefined(env);
 }
 
+// ArkTS calls this when its window-level ESC shortcut consumed the key: the
+// system no longer leaves the immersive window, and the game gets the press.
+static napi_value SDL_JS_SendEscape(napi_env env, napi_callback_info info)
+{
+    (void) info;
+    SDL_OpenHarmonyInjectEscape();
+    return GetNapiUndefined(env);
+}
+
 
 // This is called by SDL_RegisterNativeInterfaces when the library is loaded, which sets up the entry points where
 //  ArkTS code can call into our native code.
@@ -1392,6 +1401,7 @@ static napi_value SDL_Init_Native_Interfaces(napi_env env, napi_value exports)
         { "reportWindowMode", NULL, SDL_JS_ReportWindowMode, NULL, NULL, NULL, napi_default, NULL },
         { "setAppAudible", NULL, SDL_JS_SetAppAudible, NULL, NULL, NULL, napi_default, NULL },
         { "reportWindowState", NULL, SDL_JS_ReportWindowState, NULL, NULL, NULL, napi_default, NULL },
+        { "sendEscape", NULL, SDL_JS_SendEscape, NULL, NULL, NULL, napi_default, NULL },
     };
     napi_define_properties(env, exports, SDL_arraysize(desc), desc);
 
